@@ -128,7 +128,7 @@ const canvas = document.getElementById("display");
 const ctx = canvas.getContext("2d");
 
 const HEIGHT = canvas.height;
-const WIDTH = canvas.height;
+const WIDTH = canvas.width;
 
 const X = 1;
 const O = 2;
