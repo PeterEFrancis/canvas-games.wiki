@@ -84,7 +84,7 @@ It will also be useful for us to make two constants that reference the canvas he
 
 ```javascript
 const HEIGHT = canvas.height;
-const WIDTH = canvas.height;
+const WIDTH = canvas.width;
 ```
 
 The engine.js file so far should look like this:
@@ -93,7 +93,7 @@ const canvas = document.getElementById("display");
 const ctx = canvas.getContext("2d");
 
 const HEIGHT = canvas.height;
-const WIDTH = canvas.height;
+const WIDTH = canvas.width;
 ```
 
 
