@@ -510,7 +510,7 @@ function draw_winning_line() {
     y1 = MARGIN + (Math.floor(three[0] / 3) + 0.5) * SQUARE_WIDTH;
     x2 = MARGIN + ((three[2] % 3) + 0.5) * SQUARE_WIDTH;
     y2 = MARGIN + (Math.floor(three[2] / 3) + 0.5) * SQUARE_WIDTH;
-    // make adjustents
+    // make adjustments
     // vertical
     if (x1 == x2) {
       y1 -= SQUARE_WIDTH * 0.2;
@@ -771,7 +771,7 @@ function draw_winning_line() {
     y1 = MARGIN + (Math.floor(three[0] / 3) + 0.5) * SQUARE_WIDTH;
     x2 = MARGIN + ((three[2] % 3) + 0.5) * SQUARE_WIDTH;
     y2 = MARGIN + (Math.floor(three[2] / 3) + 0.5) * SQUARE_WIDTH;
-    // make adjustents
+    // make adjustments
     // vertical
     if (x1 == x2) {
       y1 -= SQUARE_WIDTH * 0.2;
