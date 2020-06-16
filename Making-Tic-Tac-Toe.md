@@ -1,5 +1,7 @@
 In this tutorial we will develop the game Tic Tac Toe using HTML canvas. Players of the game will be able to take turns clicking the game board, placing X's and O's. The current player will be displayed at the bottom, and at the end of the game, a red line will be drawn to connect the winner's three symbols in a row. At the end of the game, clicking the board will reset the display and restart the game.
 
+You can try out what we will be making now, here: [https://peterefrancis.com/canvas-games/tictactoe/tutorial/](Play Tic Tac Toe).
+
 ### 1. File Setup
 
 Create an index.html and engine.js file in the same directory. Open both the files in a text editor and open index.html in a web browser. The HTML file will hold the canvas element and any other objects outside the canvas that should be displayed on the game page. The javascript file will control the game.
