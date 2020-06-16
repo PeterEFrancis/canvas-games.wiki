@@ -252,7 +252,7 @@ function reset_game() {
 
 The web browser showing index.html will now have a grid and a message.
 
-### 6. Clicking the Board to Taking Action!
+### 6. From Clicking the Board to Taking Action!
 
 We will make a function `game_step()` that will register user clicks on the canvas and interpret them. If you remember the behavior we want, clicking will place a mark on the board if the game is not over. If the game is over, clicking the board will call `reset_game()`. This will be done in a few steps, starting with the click. We outline the function calls below.
 
