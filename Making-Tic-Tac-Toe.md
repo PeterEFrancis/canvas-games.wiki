@@ -181,7 +181,7 @@ Now we can set the fill style on the context to be "grey" and make the for loop 
 ctx.fillStyle = "grey";
 for (var i = 1; i <= 2; i++) {
   var a = MARGIN - LINE_WIDTH / 2;
-  var a = MARGIN + i * SQUARE_WIDTH - LINE_WIDTH / 2;
+  var b = MARGIN + i * SQUARE_WIDTH - LINE_WIDTH / 2;
   ctx.fillRect(a, b, SQUARE_WIDTH * 3, LINE_WIDTH);
   ctx.fillRect(b, a, LINE_WIDTH, SQUARE_WIDTH * 3);
 }
@@ -235,7 +235,7 @@ function reset_game() {
     ctx.fillStyle = "grey";
     for (var i = 1; i <= 2; i++) {
       var a = MARGIN - LINE_WIDTH / 2;
-      var a = MARGIN + i * SQUARE_WIDTH - LINE_WIDTH / 2;
+      var b = MARGIN + i * SQUARE_WIDTH - LINE_WIDTH / 2;
       ctx.fillRect(a, b, SQUARE_WIDTH * 3, LINE_WIDTH);
       ctx.fillRect(b, a, LINE_WIDTH, SQUARE_WIDTH * 3);
     }
@@ -248,5 +248,563 @@ function reset_game() {
 }
 ```
 
+The web browser showing index.html will now have a grid and a message.
+
+### 6. Clicking the Board to Taking Action!
+
+We will make a function `game_step()` that will register user clicks on the canvas and interpret them. If you remember the behavior we want, clicking will place a mark on the board if the game is not over. If the game is over, clicking the board will call `reset_game()`. This will be done in a few steps, starting with the click. We outline the function calls below.
+
+```javascript
+function game_step() {
+  // check the game state with get_game_state()
+  // if the game is over
+    // reset via reset_game()
+  // otherwise, if the user clicked on the board
+    // get the row and column that was clicked
+    // if the square is empty
+      // update the board array
+      // update the display with add_mark(square_num)
+      // check the game state again
+      // if the game is not over,
+        // switch player
+        // update message
+      // if a player won
+        // update message
+      // if it is a draw
+        // update message
+      // if the game is over
+        // print message to reset
+}
 
 
+function get_game_state() {
+  // search board array for three same marks in a row with find_three()
+  // if there are three in a row
+    // return the winner, X or O
+  // else if the game board is not full, return UNFINISHED
+  // otherwise the game ended in a tie, so return TIE
+}
+
+
+function find_three() {
+  // iterate over every possible three-in-a-row combos
+    // if there is a three in a row
+      // return the array of board indices
+  // if there is no three-in-a-row,
+    // return [-1]
+}
+
+function add_mark(square_num) {
+  // use square_num to get the x and y coordinates for placing the image
+  // draw the image
+  // for now, we will just print to the console
+  console.log(["X", "O"][current_player - 1] + " clicks square " + square_num);
+}
+```
+
+### 7. Game Step
+
+Before constructing `game_step()`, we need to define some more constants that define different game states,
+
+```javascript
+const UNFINISHED = -2;
+const TIE = -1;
+```
+and another that we can use to test if a board square is empty.
+```javascript
+const BLANK = 0;
+```
+
+Filling in this function is not difficult but it is a doozey! When updating the message at the bottom of the board, it is necessary to determine the specific coordinates at which to place the text of different sizes. 
+
+```javascript
+function game_step() {
+  // check the game state with get_game_state()
+  var game_state = get_game_state();
+  // if the game is over
+  if (game_state != UNFINISHED) {
+    // reset via reset_game()
+    reset_game();
+    return;
+  }
+
+  // get the coordinate that was clicked
+  var rect = canvas.getBoundingClientRect();
+  var user_x = event.clientX - rect.left;
+  var user_y = event.clientY - rect.top;
+
+  // otherwise, if the user clicked on the board
+  if (user_x > MARGIN && user_y > MARGIN && user_y < SQUARE_WIDTH * 3 + MARGIN && user_x < SQUARE_WIDTH * 3 + MARGIN) {
+
+    // get the row and column that was clicked
+    var row = ((user_y - MARGIN) - ((user_y - MARGIN) % SQUARE_WIDTH)) / SQUARE_WIDTH;
+    var col = ((user_x - MARGIN) - ((user_x - MARGIN) % SQUARE_WIDTH)) / SQUARE_WIDTH;
+    var square_num = row * 3 + col;
+
+    // if the square is empty
+    if (board[square_num] == BLANK) {
+
+      // update the board array
+      board[square_num] = current_player;
+
+      // update the display with add_mark(square_num)
+      add_mark(square_num);
+
+      // check the game state again
+      game_state = get_game_state();
+
+      // reset context to update message
+      ctx.clearRect(0, MARGIN + SQUARE_WIDTH * 3, WIDTH, HEIGHT - MARGIN * 2 - 3 * SQUARE_WIDTH);
+      ctx.fillStyle = "black";
+      ctx.font = "50px Arial";
+
+      // if the game is not over,
+      if (game_state == UNFINISHED) {
+        // switch player
+        current_player = X + O - current_player;
+        // update message
+        ctx.fillText("It is " + (current_player == X ? "X" : "O") + "'s turn", MARGIN * 1.5, MARGIN * 2 + 3*SQUARE_WIDTH + 25);
+      }
+
+      // if a player won
+      else if (game_state == X || game_state == O) {
+        // update message
+        ctx.fillText((current_player == X ? "X" : "O") + " wins!", MARGIN * 2.5, MARGIN * 2 + 3*SQUARE_WIDTH + 25);
+      }
+
+      // if it is a draw
+      else {
+         // update message
+        ctx.fillText("Draw!", MARGIN * 2.8, MARGIN * 2 + 3*SQUARE_WIDTH + 25);
+      }
+      // print message to reset
+      if (game_state != UNFINISHED) {
+          ctx.font = "20px Arial";
+          ctx.fillText("Click the board to reset.", MARGIN * 2, MARGIN * 3 + 3*SQUARE_WIDTH + 10);
+      }
+    }
+  }
+}
+```
+
+In order to trigger `game_step()`, we will add it to the onclick attribute of the canvas element in the HTML document.
+
+```html
+<canvas id="display" width="400" height="500" style="border: 1px solid black" onclick="game_step()"></canvas>
+```
+
+
+### 8. Getting the Game State by Finding Three in a Row
+
+Now we will fill in the functions `get_game_state()` and `find_three()`, starting with `find_three()`.
+
+We will set yet another constant, `WINNING_COMBOS`, an array of arrays that contain the board array indeces of all of the possible ways to get three in a row.
+
+```javascript
+const WINNING_COMBOS = [[0,1,2], [3,4,5], [6,7,8], [0,3,6], [1,4,7], [2,5,8], [0,4,8], [2,4,6]];
+```
+
+```javascript
+function find_three() {
+  // iterate over every possible three-in-a-row combos
+  for (i = 0; i < WINNING_COMBOS.length; i++) {
+    var combo = WINNING_COMBOS[i];
+    var a = board[combo[0]];
+    var b = board[combo[1]];
+    var c = board[combo[2]];
+    // if there is a three in a row
+    if (a != BLANK && a === b && b === c) {
+      // return the array of board indices
+      return combo;
+    }
+  }
+  // if there is no three-in-a-row,
+    // return [-1]
+  return [-1];
+}
+```
+
+We can now use `find_three()` to define `get_game_state()`:
+
+```javascript
+function get_game_state() {
+  // search board array for three same marks in a row with find_three()
+  var three = find_three();
+  // if there are three in a row
+  if (three[0] != -1) {
+    // return the winner, X or O
+      return board[three[0]];
+  }
+  // else if the game board is not full, return UNFINISHED
+  for (i = 0; i < 9; i++) {
+    if (board[i] == 0) {
+      return UNFINISHED;
+    }
+  }
+  // otherwise the game ended in a tie, so return TIE
+  return TIE;
+}
+```
+
+
+### 9. Adding a Mark to the Board
+
+At this point, the game is entirely functional...but you have to look at the console to see who plays and where. Now we need to show the changes made to the board array on the grid.
+
+We are going to use images of an "X" and an "O" to place on the board. You can find your own images or you can use [the ones that I am using](https://github.com/PeterEFrancis/canvas-games/tree/master/tictactoe). Either way, save them in the same directory as index.html and engine.js as "X.png" and "O.png".
+
+Edit `add_mark(square_num)` as follows:
+
+```javascript
+function add_mark(square_num) {
+  // use square_num to get the x and y coordinates for placing the image
+  var x = MARGIN + SQUARE_WIDTH * (square_num % 3) + SQUARE_WIDTH * 0.2;
+  var y = MARGIN + SQUARE_WIDTH * Math.floor(square_num / 3) + SQUARE_WIDTH * 0.2;
+  
+  // draw the image
+  // create an image object
+  var image = new Image();
+  // set the image source depending on the 
+  if (board[square_num] == X) {
+    image.src = "X.png";
+  } else {
+    image.src = "O.png";
+  }
+  // add the image to the canvas
+  image.onload = function() {
+      ctx.drawImage(image, x, y, SQUARE_WIDTH * 0.6, SQUARE_WIDTH * 0.6);
+  }
+  
+  // print to the console
+  console.log(["X", "O"][current_player - 1] + " clicks square " + square_num);
+}
+```
+
+
+### 10. Draw the Winning Line
+
+Finally, all that is left is to draw a winning line when a player wins the game. It is important that the line be drawn on top of the last mark that was placed on the board. Since the mark is an image, we have to wait for it to load before it is placed on the canvas. This is done asynchronously (quite annoyingly), so we will need to draw the winning line only **after** a mark is loaded and placed.
+
+We will define a function `draw_winning_line()` that we will call in `add_mark()` after the mark image is loaded and placed.
+
+```javascript
+image.onload = function() {
+  // add the image to the canvas
+  ctx.drawImage(image, x, y, SQUARE_WIDTH * 0.6, SQUARE_WIDTH * 0.6);
+
+  // draw winning line
+  draw_winning_line();
+}
+```
+
+The `draw_winning_line()` function will first use `find_three()` to find a three-in-a-row. If we don't find any, we do nothing. If we do find a three-in-a-row, we use the the array returned to find the end points of the line to be drawn. For aesthetic reasons, we the shift the ends depending on what kind of line is being drawn (diagonal, horizontal, vertical) so that they start just outside the center of squares.
+
+```javascript
+function draw_winning_line() {
+  // find three
+  var three = find_three();
+  // if we find three-in-a-row
+  if (three[0] != -1) {
+    // find endpoints of line
+    x1 = MARGIN + ((three[0] % 3) + 0.5) * SQUARE_WIDTH;
+    y1 = MARGIN + (Math.floor(three[0] / 3) + 0.5) * SQUARE_WIDTH;
+    x2 = MARGIN + ((three[2] % 3) + 0.5) * SQUARE_WIDTH;
+    y2 = MARGIN + (Math.floor(three[2] / 3) + 0.5) * SQUARE_WIDTH;
+    // make adjustents
+    // vertical
+    if (x1 == x2) {
+      y1 -= SQUARE_WIDTH * 0.2;
+      y2 += SQUARE_WIDTH * 0.2;
+    }
+    // horizontal
+    else if (y1 == y2) {
+      x1 -= SQUARE_WIDTH * 0.2;
+      x2 += SQUARE_WIDTH * 0.2;
+    }
+    // top-right to bottom-left diagonal
+    else if (x1 == y2) {
+      x1 += SQUARE_WIDTH * 0.2;
+      y1 -= SQUARE_WIDTH * 0.2;
+      x2 -= SQUARE_WIDTH * 0.2;
+      y2 += SQUARE_WIDTH * 0.2;
+    }
+    // top-left to bottom-right diagonal
+    else {
+      x1 -= SQUARE_WIDTH * 0.2;
+      y1 -= SQUARE_WIDTH * 0.2;
+      x2 += SQUARE_WIDTH * 0.2;
+      y2 += SQUARE_WIDTH * 0.2;
+    }
+    // draw line
+    ctx.strokeStyle = "red";
+    ctx.lineWidth = 15;
+    ctx.beginPath();
+    ctx.moveTo(x1, y1);
+    ctx.lineTo(x2, y2);
+    ctx.stroke();
+  }
+}
+```
+
+
+### 11. A Finished Product
+
+You made it! Here is what index.html should look like now
+```html
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <title>Play Tic Tac Toe</title>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+  </head>
+  <body>
+    <center>
+      <h1 class="text-center">Tic Tac Toe</h1>
+      <br>
+      <canvas id="display" width="400" height="500" style="border: 1px solid black" onclick="game_step()"></canvas>
+    </center>
+    <script src="engine.js"></script>
+  </body>
+</html>
+```
+
+and engine.js should be
+
+```javascript
+const canvas = document.getElementById("display");
+const ctx = canvas.getContext("2d");
+
+const HEIGHT = canvas.height;
+const WIDTH = canvas.width;
+
+const X = 1;
+const O = 2;
+const UNFINISHED = -2;
+const TIE = -1;
+
+const BLANK = 0;
+
+const SQUARE_WIDTH = 100;
+const MARGIN = 50;
+const LINE_WIDTH = 4; // works best if this is even
+
+const WINNING_COMBOS = [[0,1,2], [3,4,5], [6,7,8],
+                        [0,3,6], [1,4,7], [2,5,8],
+                        [0,4,8], [2,4,6]];
+
+var board;
+var current_player;
+
+reset_game();
+
+
+function reset_game() {
+    // reset board representation array
+    board = [0,0,0,0,0,0,0,0,0];
+
+    // clear display
+    ctx.clearRect(0, 0, WIDTH, HEIGHT);
+
+    // add the grid lines
+    ctx.fillStyle = "grey";
+    for (var i = 1; i <= 2; i++) {
+      var a = MARGIN - LINE_WIDTH / 2;
+      var b = MARGIN + i * SQUARE_WIDTH - LINE_WIDTH / 2;
+      ctx.fillRect(a, b, SQUARE_WIDTH * 3, LINE_WIDTH);
+      ctx.fillRect(b, a, LINE_WIDTH, SQUARE_WIDTH * 3);
+    }
+
+    // reset current player
+    current_player = X;
+    ctx.fillStyle = "black";
+    ctx.font = "50px Arial";
+    ctx.fillText("It is X's turn", MARGIN * 1.5, MARGIN * 2 + 3 * SQUARE_WIDTH + 25);
+}
+
+
+
+
+
+
+
+function game_step() {
+  // check the game state with get_game_state()
+  var game_state = get_game_state();
+  // if the game is over
+  if (game_state != UNFINISHED) {
+    // reset via reset_game()
+    reset_game();
+    return;
+  }
+
+  // get the coordinate that was clicked
+  var rect = canvas.getBoundingClientRect();
+  var user_x = event.clientX - rect.left;
+  var user_y = event.clientY - rect.top;
+
+  // otherwise, if the user clicked on the board
+  if (user_x > MARGIN && user_y > MARGIN && user_y < SQUARE_WIDTH * 3 + MARGIN && user_x < SQUARE_WIDTH * 3 + MARGIN) {
+
+    // get the row and column that was clicked
+    var row = ((user_y - MARGIN) - ((user_y - MARGIN) % SQUARE_WIDTH)) / SQUARE_WIDTH;
+    var col = ((user_x - MARGIN) - ((user_x - MARGIN) % SQUARE_WIDTH)) / SQUARE_WIDTH;
+    var square_num = row * 3 + col;
+
+    // if the square is empty
+    if (board[square_num] == BLANK) {
+
+      // update the board array
+      board[square_num] = current_player;
+
+      // update the display with add_mark(square_num)
+      add_mark(square_num);
+
+      // check the game state again
+      game_state = get_game_state();
+
+      // reset context to update message
+      ctx.clearRect(0, MARGIN + SQUARE_WIDTH * 3, WIDTH, HEIGHT - MARGIN * 2 - 3 * SQUARE_WIDTH);
+      ctx.fillStyle = "black";
+      ctx.font = "50px Arial";
+
+      // if the game is not over,
+      if (game_state == UNFINISHED) {
+        // switch player
+        current_player = X + O - current_player;
+        // update message
+        ctx.fillText("It is " + (current_player == X ? "X" : "O") + "'s turn", MARGIN * 1.5, MARGIN * 2 + 3*SQUARE_WIDTH + 25);
+      }
+
+      // if a player won
+      else if (game_state == X || game_state == O) {
+        // update message
+        ctx.fillText((current_player == X ? "X" : "O") + " wins!", MARGIN * 2.5, MARGIN * 2 + 3*SQUARE_WIDTH + 25);
+      }
+
+      // if it is a draw
+      else {
+         // update message
+        ctx.fillText("Draw!", MARGIN * 2.8, MARGIN * 2 + 3*SQUARE_WIDTH + 25);
+      }
+      // print message to reset
+      if (game_state != UNFINISHED) {
+          ctx.font = "20px Arial";
+          ctx.fillText("Click the board to reset.", MARGIN * 2, MARGIN * 3 + 3*SQUARE_WIDTH + 10);
+      }
+    }
+  }
+}
+
+
+
+function get_game_state() {
+  // search board array for three same marks in a row with find_three()
+  var three = find_three();
+  // if there are three in a row
+  if (three[0] != -1) {
+    // return the winner, X or O
+      return board[three[0]];
+  }
+  // else if the game board is not full, return UNFINISHED
+  for (i = 0; i < 9; i++) {
+    if (board[i] == 0) {
+      return UNFINISHED;
+    }
+  }
+  // otherwise the game ended in a tie, so return TIE
+  return TIE;
+}
+
+function find_three() {
+  // iterate over every possible three-in-a-row combos
+  for (i = 0; i < WINNING_COMBOS.length; i++) {
+    var combo = WINNING_COMBOS[i];
+    var a = board[combo[0]];
+    var b = board[combo[1]];
+    var c = board[combo[2]];
+    // if there is a three in a row
+    if (a != BLANK && a === b && b === c) {
+      // return the array of board indices
+      return combo;
+    }
+  }
+  // if there is no three-in-a-row,
+    // return [-1]
+  return [-1];
+}
+
+function add_mark(square_num) {
+  // use square_num to get the x and y coordinates for placing the image
+  var x = MARGIN + SQUARE_WIDTH * (square_num % 3) + SQUARE_WIDTH * 0.2;
+  var y = MARGIN + SQUARE_WIDTH * Math.floor(square_num / 3) + SQUARE_WIDTH * 0.2;
+
+  // draw the image
+  // create an image object
+  var image = new Image();
+  // set the image source depending on the
+  if (board[square_num] == X) {
+    image.src = "X.png";
+  } else {
+    image.src = "O.png";
+  }
+  image.onload = function() {
+    // add the image to the canvas
+    ctx.drawImage(image, x, y, SQUARE_WIDTH * 0.6, SQUARE_WIDTH * 0.6);
+
+    // draw winning line
+    draw_winning_line();
+  }
+
+  // print to the console
+  console.log(["X", "O"][current_player - 1] + " clicks square " + square_num);
+}
+
+
+function draw_winning_line() {
+  // find three
+  var three = find_three();
+  // if we find three-in-a-row
+  if (three[0] != -1) {
+    // find endpoints of line
+    x1 = MARGIN + ((three[0] % 3) + 0.5) * SQUARE_WIDTH;
+    y1 = MARGIN + (Math.floor(three[0] / 3) + 0.5) * SQUARE_WIDTH;
+    x2 = MARGIN + ((three[2] % 3) + 0.5) * SQUARE_WIDTH;
+    y2 = MARGIN + (Math.floor(three[2] / 3) + 0.5) * SQUARE_WIDTH;
+    // make adjustents
+    // vertical
+    if (x1 == x2) {
+      y1 -= SQUARE_WIDTH * 0.2;
+      y2 += SQUARE_WIDTH * 0.2;
+    }
+    // horizontal
+    else if (y1 == y2) {
+      x1 -= SQUARE_WIDTH * 0.2;
+      x2 += SQUARE_WIDTH * 0.2;
+    }
+    // top-right to bottom-left diagonal
+    else if (x1 == y2) {
+      x1 += SQUARE_WIDTH * 0.2;
+      y1 -= SQUARE_WIDTH * 0.2;
+      x2 -= SQUARE_WIDTH * 0.2;
+      y2 += SQUARE_WIDTH * 0.2;
+    }
+    // top-left to bottom-right diagonal
+    else {
+      x1 -= SQUARE_WIDTH * 0.2;
+      y1 -= SQUARE_WIDTH * 0.2;
+      x2 += SQUARE_WIDTH * 0.2;
+      y2 += SQUARE_WIDTH * 0.2;
+    }
+    // draw line
+    ctx.strokeStyle = "red";
+    ctx.lineWidth = 15;
+    ctx.beginPath();
+    ctx.moveTo(x1, y1);
+    ctx.lineTo(x2, y2);
+    ctx.stroke();
+  }
+}
+```
+
+Now that you are done, play your game! Be sure to look out for any errors or ways that you can improve your game. If you are looking for an extra challenge, try adding an undo button.
