@@ -1,6 +1,6 @@
 In this tutorial we will develop the game Tic Tac Toe using HTML canvas. Players of the game will be able to take turns clicking the game board, placing X's and O's. The current player will be displayed at the bottom, and at the end of the game, a red line will be drawn to connect the winner's three symbols in a row. At the end of the game, clicking the board will reset the display and restart the game.
 
-You can try out what we will be making now, here: [https://peterefrancis.com/canvas-games/tictactoe/tutorial/](Play Tic Tac Toe).
+You can try out what we will be making now, here: [Play Tic Tac Toe](https://peterefrancis.com/canvas-games/tictactoe/tutorial/)
 
 ### 1. File Setup
 
