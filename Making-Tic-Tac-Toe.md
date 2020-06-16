@@ -626,10 +626,6 @@ function reset_game() {
 
 
 
-
-
-
-
 function game_step() {
   // check the game state with get_game_state()
   var game_state = get_game_state();
@@ -697,7 +693,6 @@ function game_step() {
     }
   }
 }
-
 
 
 function get_game_state() {
@@ -809,4 +804,4 @@ function draw_winning_line() {
 }
 ```
 
-Now that you are done, play your game! Be sure to look out for any errors or ways that you can improve your game. If you are looking for an extra challenge, try adding an undo button.
+Now that you're done, play! Be sure to look out for any errors or ways that you can improve your game. If you are looking for an extra challenge, try adding an undo button.
