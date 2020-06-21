@@ -389,12 +389,11 @@ function game_step() {
 }
 ```
 
-In order to trigger `game_step()`, we will add it to the onclick attribute of the canvas element in the HTML document.
+In order to trigger `game_step()`, we will add an event listener to the canvas element"
 
-```html
-<canvas id="display" width="400" height="500" style="border: 1px solid black" onclick="game_step()"></canvas>
+```javascript
+canvas.addEventListener('click', game_step);
 ```
-
 
 ### 8. Getting the Game State by Finding Three in a Row
 
@@ -564,7 +563,7 @@ You made it! Here is what index.html should look like now
     <center>
       <h1 class="text-center">Tic Tac Toe</h1>
       <br>
-      <canvas id="display" width="400" height="500" style="border: 1px solid black" onclick="game_step()"></canvas>
+      <canvas id="display" width="400" height="500" style="border: 1px solid black"></canvas>
     </center>
     <script src="engine.js"></script>
   </body>
@@ -625,6 +624,7 @@ function reset_game() {
 }
 
 
+canvas.addEventListener('click', game_step);
 
 function game_step() {
   // check the game state with get_game_state()
