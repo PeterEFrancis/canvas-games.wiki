@@ -332,8 +332,9 @@ function game_step() {
 
   // get the coordinate that was clicked
   var rect = canvas.getBoundingClientRect();
-  var user_x = event.clientX - rect.left;
-  var user_y = event.clientY - rect.top;
+  var user_x = (event.clientX - rect.left) * (canvas.width / canvas.clientWidth);
+  var user_y = (event.clientY - rect.top) * (canvas.height / canvas.clientHeight);
+
 
   // otherwise, if the user clicked on the board
   if (user_x > MARGIN && user_y > MARGIN && user_y < SQUARE_WIDTH * 3 + MARGIN && user_x < SQUARE_WIDTH * 3 + MARGIN) {
@@ -638,8 +639,9 @@ function game_step() {
 
   // get the coordinate that was clicked
   var rect = canvas.getBoundingClientRect();
-  var user_x = event.clientX - rect.left;
-  var user_y = event.clientY - rect.top;
+  var user_x = (event.clientX - rect.left) * (canvas.width / canvas.clientWidth);
+  var user_y = (event.clientY - rect.top) * (canvas.height / canvas.clientHeight);
+
 
   // otherwise, if the user clicked on the board
   if (user_x > MARGIN && user_y > MARGIN && user_y < SQUARE_WIDTH * 3 + MARGIN && user_x < SQUARE_WIDTH * 3 + MARGIN) {
